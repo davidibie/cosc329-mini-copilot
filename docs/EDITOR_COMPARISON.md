@@ -4,9 +4,13 @@ Kamso and David each complete the same tasks in the n-gram and hybrid modes. Bot
 
 ## Choose and record the setup
 
-Use the n-gram selected in T11 and the hybrid settings selected on development data in T12. Record the result links, the model file, model family, order and smoothing, and the hybrid pool size and AST weight. Both participants should use the same model configuration and perform both passes on the same device. See [editor setup](../README.md#try-the-editor) for training and launch commands.
+Use the word 10-gram with alpha 1.0 selected in T11. T12 selected a 25-word pool and an AST weight of 0.75 on development data. Both modes share the same word model fitted on all 14 development projects. Both participants should use this configuration and perform both passes on the same device. See the [saved evaluation](../results/ast-hybrid-evaluation.json) and [model reproduction steps](HYBRID.md#reproduce-the-comparison).
 
-The fold-1 word 3-gram and default hybrid settings in the README work for a practice run. Record final observations once the selected model and settings are available.
+Launch the editor after the evaluation creates `models/editor-selected.json`.
+
+```sh
+python editor.py --family word --model models/editor-selected.json --pool-size 25 --ast-weight 0.75
+```
 
 ## Run both passes
 
@@ -65,6 +69,21 @@ Each participant fills in their own copy of this table before discussing the res
 
 After both passes, each person records their preferred mode, why, and one context that needs improvement. Give David both sets of observations for the report alongside the separate benchmark results.
 
-## Automated dry run
+## Automated comparison with the selected models
 
-The provisional fold-1 word 3-gram and its hybrid were exercised in the Tk editor. The hybrid moved `print` from fourth to second and surfaced `append` in second place where the n-gram's first five omitted it. Both modes suggested `Path` first, replaced the entire identifier, and cleared suggestions in the comment. The widget refreshed in about 84 to 109 ms on the test machine across these eight checks, including debounce and polling. These results verify the interaction paths. The participant rows are reserved for Kamso and David's own observations with the selected configuration.
+The scripted Tk run executed each task once in each mode with the locked settings. Run it with Python and Tkinter available.
+
+```sh
+python scripts/check_editor_comparison.py --output results/editor-comparison.json
+```
+
+| Task | Word 10-gram | Hybrid |
+| --- | --- | --- |
+| Open call | `print` ranked fourth | `print` ranked second |
+| List method | `append` absent from the first five | `append` ranked second |
+| Mid-word import | `Path` ranked first and replaced the whole identifier | `Path` ranked first and replaced the whole identifier |
+| Comment | No suggestions | No suggestions |
+
+The hybrid gave easier access to the intended words on the call and list tasks, although `prime` and `app` still ranked first in those contexts. Both modes placed the caret after `Path`. The eight widget refreshes took about 82–105 ms on the test machine, including debounce and polling. The [saved observations](../results/editor-comparison.json) show the full rankings and accepted text.
+
+The automated results support trying the hybrid for these editing scenarios. The worksheet above is for Kamso and David to record their own observations and preferences when they run both modes.
