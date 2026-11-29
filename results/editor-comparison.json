@@ -1,0 +1,137 @@
+{
+  "evidence": "automated_tk_check",
+  "manifest_sha256": "ad5f2b0ee1a03daeb2cc076f40432dd9cc92bdc7c479e30d9c79d792205defa6",
+  "python_version": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "tk_version": "9.0.4",
+  "ngram": {
+    "family": "word",
+    "n": 10,
+    "alpha": 1.0
+  },
+  "hybrid": {
+    "pool_size": 25,
+    "ast_weight": 0.75
+  },
+  "observations": {
+    "Word 10-gram": [
+      {
+        "task": "open_call",
+        "target": "print",
+        "suggestions": [
+          "prime",
+          "primes",
+          "primitives",
+          "print",
+          "print_exception"
+        ],
+        "rank": 4,
+        "refresh_ms": 82,
+        "accepted": {
+          "text": "call(print",
+          "cursor": "1.10"
+        }
+      },
+      {
+        "task": "list_method",
+        "target": "append",
+        "suggestions": [
+          "app",
+          "api",
+          "app_author",
+          "app_context_processor",
+          "app_ctx"
+        ],
+        "rank": null,
+        "refresh_ms": 95,
+        "accepted": null
+      },
+      {
+        "task": "mid_word_import",
+        "target": "Path",
+        "suggestions": [
+          "Path",
+          "Pacific",
+          "Package",
+          "PackageArchive",
+          "PackageDirectory"
+        ],
+        "rank": 1,
+        "refresh_ms": 105,
+        "accepted": {
+          "text": "from pathlib import Path",
+          "cursor": "1.24"
+        }
+      },
+      {
+        "task": "comment",
+        "target": null,
+        "suggestions": [],
+        "rank": null,
+        "refresh_ms": 86,
+        "accepted": null
+      }
+    ],
+    "Hybrid": [
+      {
+        "task": "open_call",
+        "target": "print",
+        "suggestions": [
+          "prime",
+          "print",
+          "primes",
+          "primitives",
+          "print_exception"
+        ],
+        "rank": 2,
+        "refresh_ms": 96,
+        "accepted": {
+          "text": "call(print",
+          "cursor": "1.10"
+        }
+      },
+      {
+        "task": "list_method",
+        "target": "append",
+        "suggestions": [
+          "app",
+          "append",
+          "api",
+          "app_author",
+          "app_context_processor"
+        ],
+        "rank": 2,
+        "refresh_ms": 94,
+        "accepted": {
+          "text": "items = []\nitems.append",
+          "cursor": "2.12"
+        }
+      },
+      {
+        "task": "mid_word_import",
+        "target": "Path",
+        "suggestions": [
+          "Path",
+          "Pacific",
+          "Package",
+          "PackageArchive",
+          "PackageDirectory"
+        ],
+        "rank": 1,
+        "refresh_ms": 97,
+        "accepted": {
+          "text": "from pathlib import Path",
+          "cursor": "1.24"
+        }
+      },
+      {
+        "task": "comment",
+        "target": null,
+        "suggestions": [],
+        "rank": null,
+        "refresh_ms": 87,
+        "accepted": null
+      }
+    ]
+  }
+}
