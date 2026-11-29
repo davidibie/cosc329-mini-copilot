@@ -18,7 +18,8 @@ Use the [selected editor configuration](EDITOR_COMPARISON.md#choose-and-record-t
 
 ## Results slide
 
-**Does Python syntax improve Mini Copilot’s suggestions?**  
+**Does Python syntax improve Mini Copilot’s suggestions?**
+
 32,937 whole-word targets from six held-out Python projects
 
 | Model | Correct first | Correct in first five | Mean edits |
