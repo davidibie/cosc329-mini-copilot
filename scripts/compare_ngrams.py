@@ -9,6 +9,7 @@ import statistics
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 from time import perf_counter
 
@@ -34,7 +35,7 @@ def load_cases(manifest_path, projects, raw, max_per_file=None):
         yield from file_cases
 
 
-def character_ranker(model):
+def character_ranker(model, limit=5):
     """Share character transitions across candidates with the same prefix."""
     size = model.n - 1
     # Keep prefixes of known histories as well as the histories themselves.
@@ -76,26 +77,38 @@ def character_ranker(model):
                     scores[child] = subtotal / (len(child) - len(partial) + 1)
                 else:
                     stack.append((child, next_state, subtotal))
-        return tuple(sorted(scores, key=lambda word: (-scores[word], word))[:5])
+        return tuple(sorted(scores, key=lambda word: (-scores[word], word))[:limit])
 
     return lambda history, partial: rank(state_for(history), partial)
 
 
-def cached_ranker(model, family, contexts):
+def cached_ranker(model, family, contexts, *, limit=5):
     """Reuse rankings for prefixes that produce identical n-gram scores."""
     size = model.n - 1
 
+    @lru_cache(maxsize=32)
+    def lexical_candidates(partial):
+        return tuple(sorted(word for word in model.vocabulary if word.startswith(partial)
+                            and len(word) > len(partial)))
+
     @lru_cache(maxsize=32768)
     def rank_word(history, partial):
-        candidates = [word for word in model.vocabulary if word.startswith(partial)
-                      and len(word) > len(partial)]
         counts = model.counts.get(history, {})
         # Compute the same smoothed probabilities as the public predictor.
         denominator = model.totals.get(history, 0) + model.alpha * (len(model.symbols) + 1)
-        return tuple(sorted(candidates, key=lambda word: (
-            -(counts.get(word, 0) + model.alpha) / denominator, word))[:5])
+        # Every unobserved candidate has the same smoothed probability.
+        unseen = model.alpha / denominator
+        observed = sorted((word for word in counts if word.startswith(partial)
+                           and len(word) > len(partial)
+                           and (counts[word] + model.alpha) / denominator > unseen),
+                          key=lambda word: (-(counts[word] + model.alpha) / denominator, word))
+        if len(observed) < limit:
+            reserved = set(observed)
+            remaining = (word for word in lexical_candidates(partial) if word not in reserved)
+            observed.extend(islice(remaining, limit - len(observed)))
+        return tuple(observed[:limit])
 
-    rank_character = character_ranker(model) if family == 'character' else None
+    rank_character = character_ranker(model, limit) if family == 'character' else None
 
     def suggest(case):
         context = contexts[case.id]

@@ -41,8 +41,10 @@ def edit_distance(left, right):
     return previous[-1]
 
 
-def evaluate(predictor, cases, *, suggest_case=None):
+def evaluate(predictor, cases, *, suggest_case=None, predict_case=None):
     """Score identical cases and record empty outputs, fallbacks and failures."""
+    if suggest_case is not None and predict_case is not None:
+        raise ValueError('Provide either suggest_case or predict_case')
     count = exact = top_five = edits = empty = 0
     failures = Counter()
     fallbacks = Counter()
@@ -52,8 +54,8 @@ def evaluate(predictor, cases, *, suggest_case=None):
         try:
             if suggest_case is not None:
                 suggestions = suggest_case(case)
-            elif hasattr(predictor, 'predict'):
-                result = predictor.predict(case.prefix, limit=5)
+            elif predict_case is not None or hasattr(predictor, 'predict'):
+                result = predict_case(case) if predict_case is not None else predictor.predict(case.prefix, limit=5)
                 suggestions = result.suggestions
                 if result.used_fallback:
                     fallbacks[getattr(result, 'fallback_reason', None) or result.context] += 1

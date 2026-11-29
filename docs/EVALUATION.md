@@ -29,6 +29,8 @@ The editor command uses the default hybrid settings. Supply the pool size and AS
 
 `scripts.compare_ngrams.load_cases(manifest_path, projects, raw)` yields the cases from the pinned source files in manifest order. Pass the same materialized list to `evaluation.evaluate(predictor, cases)` for every predictor in an experiment. The evaluator accepts `suggest(prefix, limit=5)` and also reads fallback diagnostics from the AST and hybrid `predict` methods. Fit the selected n-gram separately on each fold's training projects before tuning the hybrid with validation cases. After fixing settings, fit on all development projects, then use `test_projects` to compare the selected n-gram, AST and hybrid in one held-out run.
 
+The [hybrid evaluation runner](HYBRID.md#reproduce-the-comparison) carries out these steps and verifies that its development case digests and n-gram scores match the saved benchmark.
+
 ## Report notes
 
 - Explain why entire projects are kept together and why the six test projects stay out of model selection.

@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
+from ast_predictor import ASTPredictor
 from hybrid_predictor import HybridPredictor
 from ngram_models import CharacterNGramModel, WordNGramModel
 
@@ -62,6 +63,16 @@ class HybridPredictorTests(unittest.TestCase):
                 self.assertCountEqual(hybrid.suggest('pri'), ['print', 'private'])
                 self.assertEqual(hybrid.suggest('# pri'), [])
                 self.assertEqual(hybrid.suggest('Pri'), [])
+
+    def test_reused_rankings_match_the_live_hybrid(self):
+        ngram = WordNGramModel(2)
+        ngram.fit(['private = 1\nprint(private)\n'])
+        hybrid = HybridPredictor(ngram)
+        ast = ASTPredictor()
+        for prefix in ('call(pri', 'broken =\npri', '# pri'):
+            with self.subTest(prefix=prefix):
+                pool = ngram.suggest(prefix, 25)
+                self.assertEqual(hybrid.rerank(pool, ast.predict(prefix, 25)), hybrid.predict(prefix))
 
     def test_rejects_invalid_configuration(self):
         for value in (False, 0, -1, 2.5):
