@@ -45,6 +45,12 @@ class HybridPredictor:
             return HybridPrediction(())
 
         syntax = self._ast.predict(prefix, pool_limit)
+        return self.rerank(candidates, syntax, limit)
+
+    def rerank(self, candidates, syntax, limit: int = 5) -> HybridPrediction:
+        """Apply the same rule to predictions reused across evaluation settings."""
+        if limit <= 0 or not candidates:
+            return HybridPrediction(())
         ngram_order = tuple(candidates[:limit])
         if syntax.used_fallback:
             return HybridPrediction(ngram_order, syntax.context, syntax.parser, 'ast_context_unavailable')

@@ -58,6 +58,30 @@ We scored all 20 configurations on 84,330 cases across five validation folds. Ea
 
 The **word 10-gram** had the highest mean top-one accuracy (18.39%). Its fold accuracy ranged from 12.55% to 24.43%. The best character configuration by the same criterion was order 4 at 15.02%. The selected model produced at least one suggestion for 84,330 of 84,330 targets. See the [saved run](../results/ngram-cross-validation.json) for every fold's metrics, case counts, empty outputs and timings. These development results select the n-gram for hybrid tuning and the final held-out comparison.
 
+## AST and hybrid development results
+
+We scored the AST and hybrid on exactly the 84,330 development cases used by the n-gram benchmark. Each fold fit the word 10-gram on the same training projects and reproduced the saved n-gram scores. We held the pool at 25 candidates and tested AST weights of 0.25, 0.5, 0.75, and 1.0. Weight 0.75 gave the highest mean top-one accuracy, so we locked it before scoring the final test projects.
+
+| Model | Top-one accuracy (%) | Top-five accuracy (%) | Mean edit distance (characters) |
+| --- | ---: | ---: | ---: |
+| Word 10-gram | 18.39 ± 5.64 | 28.60 ± 5.40 | 5.49 ± 0.49 |
+| AST | 5.28 ± 0.44 | 12.71 ± 1.04 | 7.88 ± 1.14 |
+| Hybrid | 18.61 ± 5.63 | 30.62 ± 5.09 | 5.51 ± 0.48 |
+
+Values are mean ± sample standard deviation across the five folds. The hybrid improved mean top-one accuracy by 0.22 percentage points and top-five accuracy by 2.01 points. Its mean edit distance increased by 0.02 characters. Top-one accuracy varied by roughly 5.6 percentage points across folds for both n-gram modes. See the [full results](../results/ast-hybrid-evaluation.json) and [reproduction commands](HYBRID.md#reproduce-the-comparison).
+
+## Locked held-out results
+
+After model selection, we refit the word 10-gram on all 14 development projects. We scored all three models on the same 32,937 cases from the six held-out projects. These metrics weight each case equally.
+
+| Model | Top-one accuracy (%) | Top-five accuracy (%) | Mean edit distance (characters) |
+| --- | ---: | ---: | ---: |
+| Word 10-gram | 14.59 | 25.24 | 5.68 |
+| AST | 5.26 | 13.53 | 7.19 |
+| Hybrid | 15.05 | 27.15 | 5.71 |
+
+The hybrid had the highest top-one and top-five accuracy. The word 10-gram had the lowest mean edit distance. The largest hybrid gain was in the five suggestions the editor displays. The hybrid preserved the n-gram order on 15,439 cases with no candidate overlap and on 2,106 cases with no specific AST context. This makes candidate coverage a limit on how often syntax can change the ranking. The [saved evaluation](../results/ast-hybrid-evaluation.json) records per-project results and diagnostics.
+
 ## Limitations
 
 The corpus is sampled from Python libraries and excludes files outside the pinned size and package filters. Some real editor inputs contain errors or partial words and differ from the benchmark's full-word cases. The training vocabulary misses new identifiers, and the AST predictor uses a limited set of candidate rules. Report fold variability alongside averages because validation projects differ in style and size. The two-person editor exercise describes the tested workflows and participants' observations.

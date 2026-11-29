@@ -34,6 +34,16 @@ The AST bonus is based on exact candidate agreement, so the two models' raw scor
 
 `predict(prefix, limit)` exposes `suggestions`, `context`, `parser`, `used_fallback`, and `fallback_reason`. Fallback reasons are `ast_context_unavailable`, `no_ast_candidates`, and `no_overlap`. Empty n-gram output has no fallback reason, since there is no pool to rerank or fall back to. `suggest(prefix, limit)` returns the shared list of words.
 
-## Evaluation handoff
+## Reproduce the comparison
 
-The default weight and pool size are starting values for development. Use the shared cases and evaluator from T10 as they become available. In each development fold, fit the n-gram only on that fold's training projects and compare the n-gram, standalone AST, and hybrid on the same validation cases. Log parser use, fallbacks, and empty suggestions separately. Use only development results to choose the n-gram and hybrid settings, then refit on all development projects before running the final held-out comparison. The n-gram selection comes from T11.
+Use Python 3.12 and the pinned source checkouts. The runner takes the winning family, order, and smoothing from [the n-gram development benchmark](../results/ngram-cross-validation.json).
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/prepare_data.py
+python scripts/compare_hybrid.py --workers 5 --output results/ast-hybrid-evaluation.json
+```
+
+Fit the n-gram separately on each development fold's training projects. Check the ordered validation case IDs and reproduce the saved n-gram metrics before using the development results for selection. The runner compares AST weights of 0.25, 0.5, 0.75, and 1.0 with a fixed 25-word candidate pool. It selects the greatest mean top-one accuracy across folds, using lower mean edit distance and then lower weight to break ties.
+
+Once the settings are fixed, fit the n-gram on all 14 development projects and save it under `models/editor-selected.json`. Evaluate the three models on the same cases from the six remaining projects. The [saved result](../results/ast-hybrid-evaluation.json) records fold statistics, parser use, fallback counts, errors, and held-out results by project. Weighted held-out metrics give each target equal weight. The runner caches n-gram and AST rankings across settings, so per-model evaluation timings depend on what the other runs already computed.
