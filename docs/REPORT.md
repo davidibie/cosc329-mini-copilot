@@ -84,7 +84,9 @@ The hybrid had the highest top-one and top-five accuracy. The word 10-gram had t
 
 ## Automated editor comparison
 
-With the selected models, the automated Tk run moved `print` from fourth to second and put `append` second where it was absent from the baseline’s first five. Both modes placed `Path` first, replaced the whole identifier, and suppressed suggestions inside a comment. The eight refreshes took about 82–105 ms on the recorded test machine, including debounce and polling. These four scenarios show where reranking can make a useful option easier to find. Both participants’ usability notes are still pending. See the [saved editor observations](../results/editor-comparison.json).
+We chose the hybrid as the primary editor mode because it had the highest held-out top-five accuracy. We kept the shared word 10-gram as the comparison mode to isolate the contribution of AST reranking.
+
+In the scripted Tk run, the hybrid moved `print` from fourth to second and offered `append` at rank two. The word model required typing `pend` to complete `append`. Both modes produced the same final code, replaced the whole `Path` identifier, and suppressed suggestions in the comment. The eight refreshes took about 86–113 ms on the test machine, including debounce and polling. Both participants’ usability notes are still pending. See the [saved editor observations](../results/editor-comparison.json).
 
 ## Discussion
 

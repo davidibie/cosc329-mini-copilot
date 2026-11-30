@@ -26,11 +26,14 @@
           "print_exception"
         ],
         "rank": 4,
-        "refresh_ms": 82,
+        "refresh_ms": 94,
         "accepted": {
           "text": "call(print",
           "cursor": "1.10"
-        }
+        },
+        "completion_method": "suggestion",
+        "identifier_letters_typed": 0,
+        "completed_text": "call(print)"
       },
       {
         "task": "list_method",
@@ -43,8 +46,11 @@
           "app_ctx"
         ],
         "rank": null,
-        "refresh_ms": 95,
-        "accepted": null
+        "refresh_ms": 94,
+        "accepted": null,
+        "completion_method": "typed",
+        "identifier_letters_typed": 4,
+        "completed_text": "items = []\nitems.append(3)"
       },
       {
         "task": "mid_word_import",
@@ -57,11 +63,14 @@
           "PackageDirectory"
         ],
         "rank": 1,
-        "refresh_ms": 105,
+        "refresh_ms": 113,
         "accepted": {
           "text": "from pathlib import Path",
           "cursor": "1.24"
-        }
+        },
+        "completion_method": "suggestion",
+        "identifier_letters_typed": 0,
+        "completed_text": "from pathlib import Path"
       },
       {
         "task": "comment",
@@ -69,7 +78,10 @@
         "suggestions": [],
         "rank": null,
         "refresh_ms": 86,
-        "accepted": null
+        "accepted": null,
+        "completion_method": "none",
+        "identifier_letters_typed": 0,
+        "completed_text": "# pri"
       }
     ],
     "Hybrid": [
@@ -84,11 +96,14 @@
           "print_exception"
         ],
         "rank": 2,
-        "refresh_ms": 96,
+        "refresh_ms": 93,
         "accepted": {
           "text": "call(print",
           "cursor": "1.10"
-        }
+        },
+        "completion_method": "suggestion",
+        "identifier_letters_typed": 0,
+        "completed_text": "call(print)"
       },
       {
         "task": "list_method",
@@ -101,11 +116,14 @@
           "app_context_processor"
         ],
         "rank": 2,
-        "refresh_ms": 94,
+        "refresh_ms": 95,
         "accepted": {
           "text": "items = []\nitems.append",
           "cursor": "2.12"
-        }
+        },
+        "completion_method": "suggestion",
+        "identifier_letters_typed": 0,
+        "completed_text": "items = []\nitems.append(3)"
       },
       {
         "task": "mid_word_import",
@@ -118,19 +136,25 @@
           "PackageDirectory"
         ],
         "rank": 1,
-        "refresh_ms": 97,
+        "refresh_ms": 95,
         "accepted": {
           "text": "from pathlib import Path",
           "cursor": "1.24"
-        }
+        },
+        "completion_method": "suggestion",
+        "identifier_letters_typed": 0,
+        "completed_text": "from pathlib import Path"
       },
       {
         "task": "comment",
         "target": null,
         "suggestions": [],
         "rank": null,
-        "refresh_ms": 87,
-        "accepted": null
+        "refresh_ms": 88,
+        "accepted": null,
+        "completion_method": "none",
+        "identifier_letters_typed": 0,
+        "completed_text": "# pri"
       }
     ]
   }
