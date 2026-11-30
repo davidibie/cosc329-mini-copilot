@@ -1,6 +1,6 @@
 # COSC 329 Mini Co-pilot
 
-This a small tool that suggests what to type next while writing Python code. We'll compare models that learn patterns from existing code with an approach that uses the structure of the code, then try two models in a basic editor.
+This is a small tool that suggests what to type next while writing Python code. We'll compare models that learn patterns from existing code with an approach that uses the structure of the code, then try two models in a basic editor.
 
 ## Where we're at
 
@@ -32,31 +32,16 @@ The [editor comparison exercise](docs/EDITOR_COMPARISON.md) gives both participa
 - `docs/Mini-Copilot-Work-Split.pdf`: shareable copy of the work split and milestones.
 - `data/sources.csv`: 20 pinned source projects, licenses and selected file counts.
 
-## What we need to build
+## Implementation and verification
 
-- Collect code from at least 10 projects in one language and document the sources.
-- Build character and word n-gram models for n = 1 through 10.
-- Build a model using an abstract syntax tree, which represents code structure.
-- Try combining our best n-gram model with the structure-based approach.
-- Compare the models using accuracy and edit distance, including five-fold results with averages and standard deviations.
-- Show five suggestions while typing in a basic editor, then compare the experience with two models.
+| Planned feature | Location and evidence |
+| --- | --- |
+| Pinned corpus and project splits | [Dataset instructions](docs/DATASET.md), `scripts/prepare_data.py` and `tests/test_data.py` |
+| N-gram models | `ngram_models.py`, `tests/test_models.py` and [five-fold results](results/ngram-cross-validation.json) |
+| AST and hybrid | `ast_predictor.py`, `hybrid_predictor.py`, their unit tests and [held-out results](results/ast-hybrid-evaluation.json) |
+| Two-mode editor | `editor.py`, `tests/test_editor.py` and [automated editor scenarios](results/editor-comparison.json) |
 
-We use 70% of whole projects for development, run five-fold cross-validation within that portion, and reserve 30% for final testing. See docs/PLAN.md for the instructor guidance and decision.
-
-## Proposed work split
-
-David: dataset preparation and n-gram models.
-
-Kamso: parser investigation, structure-based model and editor.
-
-Both: evaluation, hybrid model, integration, report and demo. We can adjust the split after discussing it.
-
-## First session
-
-1. Read the course requirements together and agree on the work split.
-2. Confirm Python and choose the first dataset sources.
-3. Agree on the prediction input/output and what counts as a word.
-4. Start the first small model ourselves and check its predictions by hand.
+The models, evaluator and editor are implemented. The paired editor observations and recording are pending. The training vocabulary limits new identifier suggestions and the hybrid can only rerank its existing candidates. GUI tests require a working Tk display. See the [report](docs/REPORT.md) for results and limitations.
 
 ## How we'll work
 
@@ -68,7 +53,7 @@ Keep the raw dataset out of Git and record its source URLs, exact versions and l
 
 Repository link: November 1, 2026 at 11:59 p.m. Pacific.
 
-Presentation: November 29, 2026 at 11:59 p.m. Pacific.
+Presentation: December 2, 2026 at 2 p.m. Pacific.
 
 Final deliverables: December 13, 2026 at 11:59 p.m. Pacific.
 
@@ -108,3 +93,18 @@ python -c "from ast_predictor import ASTPredictor; print(ASTPredictor().suggest(
 ```
 
 See the [hybrid predictor notes](docs/HYBRID.md) to combine the AST predictor with a fitted word or character n-gram.
+
+## Reproduce the selected comparison and editor
+
+With Python 3.12, Git and Tkinter available, run these commands from the repository root. Four Tk tests require a graphical session. The corpus test verifies the pinned inputs. The evaluation runner verifies the five validation case digests and reproduces the selected n-gram’s saved fold metrics before comparing all three models.
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/prepare_data.py
+python -m unittest discover -s tests -v
+python scripts/compare_hybrid.py --workers 5 --output results/local-hybrid-evaluation.json
+python scripts/check_editor_comparison.py --evaluation results/local-hybrid-evaluation.json --output results/local-editor-comparison.json
+python editor.py --family word --model models/editor-selected.json --pool-size 25 --ast-weight 0.75
+```
+
+The runners record accuracy, edit distance, empty results and failures, plus the editor rankings and replacement checks. Separate output paths preserve the committed evidence. See the [demo script](docs/DEMO.md) and [Canvas handoff checklist](docs/SUBMISSION.md).

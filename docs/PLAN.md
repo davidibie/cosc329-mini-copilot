@@ -62,7 +62,7 @@ Done when: Hybrid evaluated; editor shows five suggestions and can switch models
 
 ### M5 Presentation ready
 
-Team target: Nov 27. Presentation due Nov 29 at 11:59 p.m.
+Team target: Nov 27. Presentation video due Dec 2 at 2 p.m.
 
 Done when: Compare two models; record demo; check the separate Canvas presentation instructions.
 

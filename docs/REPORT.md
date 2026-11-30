@@ -1,6 +1,6 @@
 # Mini Copilot technical report
 
-Working draft. The development benchmark, final held-out comparison and paired editor exercise supply separate evidence for this report.
+The development benchmark, locked held-out comparison and automated editor exercise measure model accuracy and observable editor behavior. The paired editor observations are pending.
 
 ## Goal
 
@@ -81,6 +81,16 @@ After model selection, we refit the word 10-gram on all 14 development projects.
 | Hybrid | 15.05 | 27.15 | 5.71 |
 
 The hybrid had the highest top-one and top-five accuracy. The word 10-gram had the lowest mean edit distance. The largest hybrid gain was in the five suggestions the editor displays. The hybrid preserved the n-gram order on 15,439 cases with no candidate overlap and on 2,106 cases with no specific AST context. This makes candidate coverage a limit on how often syntax can change the ranking. The [saved evaluation](../results/ast-hybrid-evaluation.json) records per-project results and diagnostics.
+
+## Automated editor comparison
+
+With the selected models, the automated Tk run moved `print` from fourth to second and put `append` second where it was absent from the baseline’s first five. Both modes placed `Path` first, replaced the whole identifier, and suppressed suggestions inside a comment. The eight refreshes took about 82–105 ms on the recorded test machine, including debounce and polling. These four scenarios show where reranking can make a useful option easier to find. Both participants’ usability notes are still pending. See the [saved editor observations](../results/editor-comparison.json).
+
+## Discussion
+
+On the held-out set, reranking improved top-five accuracy by 1.91 percentage points and top-one accuracy by 0.46 points. That fits the editor’s use of a list of suggestions. Mean edit distance rose by about 0.02 characters, so the first suggestion did not improve on every measure. The AST-only baseline had fewer correct suggestions, while its ranking still helped when it agreed with the word model. In roughly 47% of held-out cases, the candidate lists had no overlap and the hybrid kept the original ranking.
+
+A follow-up could tune both the candidate pool size and AST weight within the development folds. A larger pool may recover useful words at the cost of ranking time. Evaluating partial identifiers separately would better represent how the editor is used. A future model could also learn to propose identifiers visible in the current file, which may improve coverage on unseen projects. Preserve the project-level test split when comparing these changes.
 
 ## Limitations
 
