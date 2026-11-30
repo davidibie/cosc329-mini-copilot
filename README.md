@@ -103,7 +103,7 @@ python -m pip install -r requirements.txt
 python scripts/prepare_data.py
 python -m unittest discover -s tests -v
 python scripts/compare_hybrid.py --workers 5 --output results/local-hybrid-evaluation.json
-python scripts/check_editor_comparison.py --output results/local-editor-comparison.json
+python scripts/check_editor_comparison.py --evaluation results/local-hybrid-evaluation.json --output results/local-editor-comparison.json
 python editor.py --family word --model models/editor-selected.json --pool-size 25 --ast-weight 0.75
 ```
 
