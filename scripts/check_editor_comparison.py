@@ -1,6 +1,7 @@
 """Exercise both locked model modes in the Tk editor and record observable behavior."""
 
 import argparse
+import ast
 import json
 import platform
 import sys
@@ -14,17 +15,18 @@ sys.path.insert(0, str(ROOT))
 from editor import Editor
 from hybrid_predictor import HybridPredictor
 from ngram_models import CharacterNGramModel, WordNGramModel
+from text_processing import identifier_suffix
 
 SCENARIOS = (
-    ('open_call', 'call(pri', '', 'print'),
-    ('list_method', 'items = []\nitems.ap', '', 'append'),
-    ('mid_word_import', 'from pathlib import Pa', 'thBuilder', 'Path'),
-    ('comment', '# pri', '', None),
+    ('open_call', 'call(pri', '', 'print', ')'),
+    ('list_method', 'items = []\nitems.ap', '', 'append', '(3)'),
+    ('mid_word_import', 'from pathlib import Pa', 'thBuilder', 'Path', ''),
+    ('comment', '# pri', '', None, ''),
 )
 
 
 def observe(root, editor, task):
-    name, prefix, suffix, target = task
+    name, prefix, suffix, target, punctuation = task
     text = editor.text
     text.replace('1.0', 'end-1c', prefix + suffix)
     text.mark_set('insert', f'1.0 + {len(prefix)} chars')
@@ -43,15 +45,36 @@ def observe(root, editor, task):
     words = [button.cget('text') for button in buttons]
     rank = words.index(target) + 1 if target in words else None
     accepted = None
+    typed_letters = 0
+    method = 'none'
     if rank is not None:
         buttons[rank - 1].invoke()
         accepted = {'text': text.get('1.0', 'end-1c'), 'cursor': text.index('insert')}
-    if name == 'comment' and words:
-        raise RuntimeError('Comment unexpectedly produced suggestions')
-    if name == 'mid_word_import' and accepted and accepted != {'text': 'from pathlib import Path', 'cursor': '1.24'}:
-        raise RuntimeError(f'Unexpected import replacement: {accepted}')
+        method = 'suggestion'
+    elif target is None:
+        if words:
+            raise RuntimeError('Comment unexpectedly produced suggestions')
+    else:
+        partial = identifier_suffix(prefix)
+        remainder = target[len(partial):]
+        text.replace('insert', f'insert + {len(suffix)} chars', remainder)
+        text.mark_set('insert', f'1.0 + {len(prefix) + len(remainder)} chars')
+        typed_letters = len(remainder)
+        method = 'typed'
+
+    expected = prefix if target is None else prefix.removesuffix(identifier_suffix(prefix)) + target
+    cursor = text.index(f'1.0 + {len(expected)} chars')
+    if text.get('1.0', 'end-1c') != expected or text.index('insert') != cursor:
+        raise RuntimeError(f'Unexpected identifier edit in {name}')
+    if punctuation:
+        text.insert('insert', punctuation)
+    completed = text.get('1.0', 'end-1c')
+    if completed != expected + punctuation:
+        raise RuntimeError(f'Unexpected completed buffer in {name}: {completed!r}')
+    ast.parse(completed)
     return {'task': name, 'target': target, 'suggestions': words, 'rank': rank,
-            'refresh_ms': elapsed, 'accepted': accepted}
+            'refresh_ms': elapsed, 'accepted': accepted, 'completion_method': method,
+            'identifier_letters_typed': typed_letters, 'completed_text': completed}
 
 
 def main():

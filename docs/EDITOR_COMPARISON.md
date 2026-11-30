@@ -6,7 +6,15 @@ Kamso and David each complete the same tasks in the n-gram and hybrid modes. Bot
 
 Use the word 10-gram with alpha 1.0 selected in T11. T12 selected a 25-word pool and an AST weight of 0.75 on development data. Both modes share the same word model fitted on all 14 development projects. Both participants should use this configuration and perform both passes on the same device. See the [saved evaluation](../results/ast-hybrid-evaluation.json) and [model reproduction steps](HYBRID.md#reproduce-the-comparison).
 
-Launch the editor after the evaluation creates `models/editor-selected.json`.
+Use **Hybrid** as the primary mode and **Word 10-gram** as the comparison mode. The hybrid placed the correct word in the first five on 27.15% of held-out cases, compared with 25.24% for the word model. The word model had a slightly lower mean edit distance, at 5.68 characters compared with 5.71. Sharing the same fitted word model lets the exercise show what the AST reranking changes.
+
+If the selected model file is missing, refit the word model after [preparing the pinned corpus](DATASET.md). This uses all development projects and leaves the held-out projects untouched.
+
+```sh
+python scripts/train_model.py --family word --n 10 --alpha 1.0 --output models/editor-selected.json
+```
+
+Launch the editor with the locked settings.
 
 ```sh
 python editor.py --family word --model models/editor-selected.json --pool-size 25 --ast-weight 0.75
@@ -71,7 +79,7 @@ After both passes, each person records their preferred mode, why, and one contex
 
 ## Automated comparison with the selected models
 
-The scripted Tk run executed each task once in each mode with the locked settings. Run it with Python and Tkinter available.
+The scripted Tk run completed each task once in each mode with the locked settings. It accepted the target from the suggestions when available, filled in missing letters when needed, and checked the final buffer and caret. Run it with Python and Tkinter available.
 
 ```sh
 python scripts/check_editor_comparison.py --output results/editor-comparison.json
@@ -79,11 +87,11 @@ python scripts/check_editor_comparison.py --output results/editor-comparison.jso
 
 | Task | Word 10-gram | Hybrid |
 | --- | --- | --- |
-| Open call | `print` ranked fourth | `print` ranked second |
-| List method | `append` absent from the first five | `append` ranked second |
+| Open call | Accepted `print` at rank four and finished `call(print)` | Accepted `print` at rank two and finished `call(print)` |
+| List method | Typed `pend` to complete `append` | Accepted `append` at rank two, saving four typed letters |
 | Mid-word import | `Path` ranked first and replaced the whole identifier | `Path` ranked first and replaced the whole identifier |
 | Comment | No suggestions | No suggestions |
 
-The hybrid gave easier access to the intended words on the call and list tasks, although `prime` and `app` still ranked first in those contexts. Both modes placed the caret after `Path`. The eight widget refreshes took about 82–105 ms on the test machine, including debounce and polling. The [saved observations](../results/editor-comparison.json) show the full rankings and accepted text.
+Both modes reached the same final buffers and placed the caret after `Path`. The hybrid moved the intended words up on the call and list tasks. `prime` and `app` still ranked first in those contexts. The eight widget refreshes took about 86–113 ms on the test machine, including debounce and polling. The [saved observations](../results/editor-comparison.json) include the rankings, completed buffers, and simulated letters typed.
 
 The automated results support trying the hybrid for these editing scenarios. The worksheet above is for Kamso and David to record their own observations and preferences when they run both modes.
