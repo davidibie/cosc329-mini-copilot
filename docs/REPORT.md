@@ -1,6 +1,6 @@
 # Mini Copilot technical report
 
-The development benchmark, locked held-out comparison and automated editor exercise measure model accuracy and observable editor behavior. The paired editor observations are pending.
+The development benchmark, locked held-out comparison and automated editor exercise measure model accuracy and observable editor behavior. The hands-on comparison below includes David’s observations. Kamso’s observations are pending.
 
 ## Goal
 
@@ -84,7 +84,7 @@ The hybrid had the highest top-one and top-five accuracy. The word 10-gram had t
 
 ## Automated editor comparison
 
-With the selected models, the automated Tk run moved `print` from fourth to second and put `append` second where it was absent from the baseline’s first five. Both modes placed `Path` first, replaced the whole identifier, and suppressed suggestions inside a comment. The eight refreshes took about 82–105 ms on the recorded test machine, including debounce and polling. These four scenarios show where reranking can make a useful option easier to find. Both participants’ usability notes are still pending. See the [saved editor observations](../results/editor-comparison.json).
+With the selected models, the automated Tk run moved `print` from fourth to second and put `append` second where it was absent from the baseline’s first five. Both modes placed `Path` first, replaced the whole identifier, and suppressed suggestions inside a comment. The eight refreshes took about 82–105 ms on the recorded test machine, including debounce and polling. These four scenarios show where reranking can make a useful option easier to find. See the [saved editor observations](../results/editor-comparison.json).
 
 ## Discussion
 
@@ -95,3 +95,15 @@ A follow-up could tune both the candidate pool size and AST weight within the de
 ## Limitations
 
 The corpus is sampled from Python libraries and excludes files outside the pinned size and package filters. Some real editor inputs contain errors or partial words and differ from the benchmark's full-word cases. The training vocabulary misses new identifiers, and the AST predictor uses a limited set of candidate rules. Report fold variability alongside averages because validation projects differ in style and size. The two-person editor exercise describes the tested workflows and participants' observations.
+
+
+## Hands-on editor comparison
+
+| Scenario | Word 10-gram | Hybrid |
+| --- | --- | --- |
+| Complete `call(pri` | `print` ranked fourth | `print` ranked second |
+| Complete `items.ap` | `append` was absent from the suggestions | `append` ranked second |
+| Complete `from pathlib import Pa▏thBuilder` | Accepting `Path` replaced all of `PathBuilder` | Accepting `Path` replaced all of `PathBuilder` |
+| Type a partial word in a comment | No suggestions | No suggestions |
+
+David tried Word 10-gram first, then Hybrid. He preferred Hybrid because the suggestions he wanted appeared higher in the list. In particular, `print` moved up two places and `append` became available. For the import check, he confirmed the Hybrid result after placing the cursor immediately after `Pa`. Kamso’s observations are pending.
