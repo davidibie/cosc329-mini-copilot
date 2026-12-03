@@ -1,6 +1,6 @@
 # Mini Copilot technical report
 
-The development benchmark, locked held-out comparison and automated editor exercise measure model accuracy and observable editor behavior. The hands-on comparison below includes David’s observations. Kamso’s observations are pending.
+The development benchmark, locked held-out comparison and automated editor exercise measure model accuracy and observable editor behavior. The hands-on comparison below includes observations from both teammates.
 
 ## Goal
 
@@ -106,4 +106,8 @@ The corpus is sampled from Python libraries and excludes files outside the pinne
 | Complete `from pathlib import Pa▏thBuilder` | Accepting `Path` replaced all of `PathBuilder` | Accepting `Path` replaced all of `PathBuilder` |
 | Type a partial word in a comment | No suggestions | No suggestions |
 
-David tried Word 10-gram first, then Hybrid. He preferred Hybrid because the suggestions he wanted appeared higher in the list. In particular, `print` moved up two places and `append` became available. For the import check, he confirmed the Hybrid result after placing the cursor immediately after `Pa`. Kamso’s observations are pending.
+David tried Word 10-gram first, then Hybrid. He preferred Hybrid because the suggestions he wanted appeared higher in the list. In particular, `print` moved up two places and `append` became available. For the import check, he confirmed the Hybrid result after placing the cursor immediately after `Pa`. Kamso observed the same outcomes across both modes and reported that Path ranked first in both. Neither mode felt laggy to him. He preferred Word 10-gram because its suggestions felt more relevant to what he was trying to write. The two teammates agreed on the four observed outcomes and differed in their overall preference. [Kamso’s observations](https://github.com/davidibie/cosc329-mini-copilot/pull/40#issuecomment-7268218662)
+
+## Reproduction and contributions
+
+On Windows, Kamso reproduced the pinned corpus manifest, development and held-out benchmark results, and all eight scripted editor checks. All 37 tests passed. David worked on corpus preparation, project-level splits, n-gram models and evaluation, and report preparation. Kamso worked on the prediction interface, parser and AST predictor, hybrid implementation and evaluation, and editor switching and comparison checks. Both tested the two editor modes. [Reproduction notes](https://github.com/davidibie/cosc329-mini-copilot/pull/40#issuecomment-7268218662)
